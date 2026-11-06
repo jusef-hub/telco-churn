@@ -4,11 +4,27 @@ from sklearn.compose import ColumnTransformer, make_column_selector
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 # Criterios decididos en el EDA (01_eda.ipynb)
 COL_TOTAL = ["TotalCharges"]                  # nulos -> 0 (clientes con tenure 0)
 COLS_MEDIA = ["tenure", "MonthlyCharges"]     # nulos -> media de train
+COLS_PROTECCION = ["OnlineSecurity", "OnlineBackup", "DeviceProtection", "TechSupport"]
+
+
+def crear_variables(X):
+    """Añade las variables nuevas definidas en el EDA.
+
+    - n_proteccion: nº de servicios de protección contratados (0 a 4):
+        OnlineSecurity, OnlineBackup, DeviceProtection y TechSupport.
+        Esas columnas no tienen nulos, y como se calcula fila a fila no
+        filtra información entre train y test.
+
+    No modifica el DataFrame original.
+    """
+    X = X.copy()
+    X["n_proteccion"] = (X[COLS_PROTECCION] == "Yes").sum(axis=1)
+    return X
 
 
 def _resto_numericas(X):
@@ -65,6 +81,7 @@ def crear_pipeline(modelo=None):
     ])
 
     return Pipeline([
+        ("variables", FunctionTransformer(crear_variables)),
         ("preprocesado", preprocesado),
         ("modelo", modelo),
     ])

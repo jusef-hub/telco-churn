@@ -35,7 +35,7 @@ def _resto_numericas(X):
     return [c for c in X.select_dtypes("number").columns if c not in especiales]
 
 
-def crear_pipeline(modelo=None):
+def crear_pipeline(modelo=None, smote_si=False):
     """Devuelve un Pipeline sin entrenar: preprocesado + modelo.
 
     Preprocesado:
@@ -82,8 +82,16 @@ def crear_pipeline(modelo=None):
         make_column_selector(dtype_include=["object", "category", "string"])),
     ])
 
-    return Pipeline([
-        ("variables", FunctionTransformer(crear_variables)),
-        ("preprocesado", preprocesado),
-        ("modelo", modelo),
-    ])
+    if smote_si:
+        return PipelineSMOTE([
+            ("variables", FunctionTransformer(crear_variables)),
+            ("preprocesado", preprocesado),
+            ("smote", SMOTE(random_state=42, sampling_strategy=0.8)),
+            ("modelo", modelo),
+        ])
+    else:
+        return Pipeline([
+            ("variables", FunctionTransformer(crear_variables)),
+            ("preprocesado", preprocesado),
+            ("modelo", modelo),
+        ])

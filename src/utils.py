@@ -4,6 +4,8 @@ from sklearn.compose import ColumnTransformer, make_column_selector
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline as PipelineSMOTE
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 # Criterios decididos en el EDA (01_eda.ipynb)

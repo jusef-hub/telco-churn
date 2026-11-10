@@ -6,8 +6,3 @@ y que ademas es capaz de igualar o superar la inteligencia humana.
 clientes se van a dar de baja en sus servicios para intentar mantenerlo. Asi que el objetivo es predecir cuando 
 un cliente se va a dar de baja para poder ahorrar en gastos.
 
-git clone https://github.com/tu-usuario/telco-churn.git<br>
-cd telco-churn<br>
-python -m venv venv<br>
-venv\Scripts\activate          # en Windows (Mac/Linux: source venv/bin/activate)<br>
-pip install -r requirements.txt<br>

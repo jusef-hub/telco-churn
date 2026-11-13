@@ -87,20 +87,6 @@ except FileNotFoundError as e:
 
 umbral = getattr(modelo, "best_threshold_", 0.5)
 
-# ---------------------------------------------------------------------------
-# Barra lateral
-# ---------------------------------------------------------------------------
-with st.sidebar:
-    st.header("⚙️ Configuración")
-    webhook = st.text_input("URL del webhook de n8n",
-                            value=os.getenv("N8N_WEBHOOK_URL", ""),
-                            placeholder="https://.../webhook/churn")
-    st.divider()
-    st.subheader("Límites de las reglas")
-    st.write(f"Riesgo **alto**: p ≥ {reglas.LIMITE_ALTO:.2f}")
-    st.write(f"Riesgo **medio**: {reglas.LIMITE_MEDIO:.2f} ≤ p < {reglas.LIMITE_ALTO:.2f}")
-    st.write(f"Riesgo **bajo**: p < {reglas.LIMITE_MEDIO:.2f}")
-    st.caption(f"Umbral del modelo (para la matriz de confusión): {umbral:.2f}")
 
 st.title("📉 Predicción de baja de clientes · Telco")
 st.caption("Modelo → probabilidad p → reglas → decisión → n8n → acción")
@@ -241,10 +227,7 @@ with tab_nuevo:
 
         st.subheader("Enviar a n8n")
         if st.button("📤 Enviar decisión al webhook"):
-            if not webhook:
-                st.session_state["envio"] = (False, "Pon la URL del webhook en la barra lateral.")
-            else:
-                st.session_state["envio"] = enviar_a_n8n(webhook, res, p, caso["cliente"])
+            st.session_state["envio"] = enviar_a_n8n(res, p, caso["cliente"])
         if "envio" in st.session_state:
             ok, msg = st.session_state["envio"]
             (st.success if ok else st.error)(msg)

@@ -1,23 +1,7 @@
-modelo,F1 val,± F1 val,recall val,AUC val,F1 train,tiempo (s),loss val,parámetros,épocas
-XGBoost + umbral optimo,0.635,0.013,0.741,0.845,0.655,,,,
-XGBoost (GS) + SMOTE 250,0.632,0.01,0.696,0.839,0.635,,,,
-XGBoost (GS) + Balanced,0.627,0.007,0.815,0.845,0.643,,,,
-Regresion logistica + SMOTE,0.625,0.011,0.746,0.834,0.63,,,,
-SVM (GS) + SMOTE,0.623,0.012,0.765,0.831,0.625,,,,
-Random Forest (GS) + Balanced,0.622,0.011,0.8,0.841,0.662,,,,
-Random Forest (GS) + SMOTE,0.621,0.004,0.69,0.836,0.658,,,,
-Regresion logistica + Balanced,0.618,0.012,0.797,0.835,0.622,,,,
-MLP exp4 peso de clase (CV),0.617,0.013,0.771,0.835,0.637,31.331,,,
-SVM (GS) + Balanced,0.616,0.014,0.803,0.828,0.624,,,,
-MLP exp4 peso de clase,0.615,,0.748,0.835,0.655,8.971,0.484,5889.0,31.0
-KNN (GS) + SMOTE,0.602,0.009,0.821,0.819,0.609,,,,
-KNN (GS),0.582,0.007,0.562,0.822,0.594,,,,
-XGBoost (GS),0.576,0.017,0.515,0.843,0.611,,,,
-Regresion logistica,0.569,0.013,0.515,0.835,0.574,,,,
-Random Forest (GS),0.554,0.016,0.481,0.84,0.615,,,,
-SVM (GS),0.553,0.011,0.472,0.815,0.58,,,,
-MLP exp3 dropout,0.539,,0.469,0.838,0.577,5.058,0.428,5889.0,16.0
-MLP base,0.537,,0.472,0.827,0.611,31.352,0.443,833.0,100.0
-MLP exp2 early stopping,0.519,,0.436,0.84,0.563,3.981,0.427,5889.0,13.0
-MLP exp1 red grande,0.486,,0.424,0.771,0.816,38.192,1.131,5889.0,100.0
-Baseline (todos sí),0.419,,1.0,0.5,0.419,,,,
+modelo,F1 train,F1 val,recall val,AUC val,tiempo (s)
+XGBoost (GS) + SMOTE 250,0.635,0.632,0.696,0.839,4.251
+XGBoost (GS) + Balanced,0.643,0.627,0.815,0.845,4.59
+Regresion logistica + SMOTE,0.63,0.625,0.746,0.834,0.583
+Regresion logistica + Balanced,0.622,0.618,0.797,0.835,0.489
+XGBoost (GS),0.611,0.576,0.515,0.843,3.386
+Regresion logistica,0.574,0.569,0.515,0.835,0.643

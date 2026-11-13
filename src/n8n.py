@@ -5,8 +5,9 @@ from datetime import datetime
 
 import requests
 
+WEBHOOK_URL = "http://localhost:5678/webhook/telco-churn"
 
-def enviar_a_n8n(url, resultado, p, cliente, timeout=10):
+def enviar_a_n8n(resultado, p, cliente, timeout=10):
     """Manda la decisión de las reglas a un webhook de n8n (POST con JSON).
 
     Parámetros
@@ -36,8 +37,8 @@ def enviar_a_n8n(url, resultado, p, cliente, timeout=10):
         "fecha": datetime.now().isoformat(timespec="seconds"),
     }
     try:
-        r = requests.post(url, data=json.dumps(payload, default=str),
-                          headers={"Content-Type": "application/json"}, timeout=timeout)
+        r = requests.post(WEBHOOK_URL, data=json.dumps(payload, default=str),
+                        headers={"Content-Type": "application/json"}, timeout=timeout)
         r.raise_for_status()
         return True, f"n8n respondió {r.status_code}"
     except requests.RequestException as e:

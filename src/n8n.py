@@ -5,15 +5,13 @@ from datetime import datetime
 
 import requests
 
-WEBHOOK_URL = "http://localhost:5678/webhook/telco-churn"
+WEBHOOK_URL = "http://localhost:5678/webhook-test/telco-churn"
 
 def enviar_a_n8n(resultado, p, cliente, timeout=10):
     """Manda la decisión de las reglas a un webhook de n8n (POST con JSON).
 
     Parámetros
-    ----------
-    url : str
-        URL del webhook (en n8n: nodo Webhook, método POST).
+    ----------  
     resultado : dict
         Lo que devuelve reglas.aplicar_reglas().
     p : float

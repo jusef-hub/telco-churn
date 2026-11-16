@@ -22,9 +22,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from sklearn.metrics import (ConfusionMatrixDisplay, confusion_matrix, f1_score,
-                             precision_score, recall_score, roc_auc_score)
+                            precision_score, recall_score, roc_auc_score)
 
-import src.utils  # noqa: F401  (el modelo guardado necesita crear_variables y _resto_numericas)
 from src import reglas
 from src.n8n import enviar_a_n8n
 
@@ -32,7 +31,7 @@ RUTA_MODELO = RAIZ / "models" / "mejor_modelo.joblib"
 RUTA_X_TEST = RAIZ / "data" / "processed" / "x_test.csv"
 RUTA_Y_TEST = RAIZ / "data" / "processed" / "y_test.csv"
 
-st.set_page_config(page_title="Telco Churn", page_icon="📉", layout="wide")
+st.set_page_config(page_title="Telco Churn", page_icon="📈", layout="wide")
 
 
 # ---------------------------------------------------------------------------
@@ -82,13 +81,13 @@ try:
     x_test, y_test = cargar_test()
 except FileNotFoundError as e:
     st.error(f"Falta un fichero: {e.filename}. Revisa que existan models/mejor_modelo.joblib "
-             "y data/processed/x_test.csv / y_test.csv.")
+            "y data/processed/x_test.csv / y_test.csv.")
     st.stop()
 
 umbral = getattr(modelo, "best_threshold_", 0.5)
 
 
-st.title("📉 Predicción de baja de clientes · Telco")
+st.title("📈 Predicción de baja de clientes · Telco")
 st.caption("Modelo → probabilidad p → reglas → decisión → n8n → acción")
 
 tab_test, tab_nuevo = st.tabs(["📊 Evaluación en test", "🧑 Cliente nuevo"])
@@ -123,7 +122,7 @@ with tab_test:
             f"- ✅ **{m['tn']}** clientes estables correctamente ignorados."
         )
         st.caption("Para la empresa suele ser más caro perder a un cliente que regalarle un "
-                   "descuento de más, por eso el modelo se evalúa sobre todo con recall y F1.")
+                    "descuento de más, por eso el modelo se evalúa sobre todo con recall y F1.")
 
     with st.expander("Cómo reparten las reglas a los clientes del test"):
         filas = []
@@ -168,10 +167,10 @@ with tab_nuevo:
             "Electronic check", "Mailed check", "Bank transfer (automatic)",
             "Credit card (automatic)"]))
         tenure = st.number_input("tenure (meses)", min_value=-12, max_value=120, value=12,
-                                 help="Admite negativos solo para probar la regla de seguridad R1.")
+                                help="Admite negativos solo para probar la regla de seguridad R1.")
         mensual = st.number_input("MonthlyCharges", min_value=-50.0, max_value=300.0,
-                                  value=70.0, step=0.5,
-                                  help="Admite negativos solo para probar la regla de seguridad R1.")
+                                value=70.0, step=0.5,
+                                help="Admite negativos solo para probar la regla de seguridad R1.")
         total_manual = st.checkbox("Escribir TotalCharges a mano")
         if total_manual:
             total = st.number_input("TotalCharges", min_value=-1000.0, value=float(tenure * mensual))

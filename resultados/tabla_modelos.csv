@@ -1,22 +1,25 @@
 modelo,F1 train,F1 val,recall val,AUC val,tiempo (s)
-XGBoost + umbral optimo,0.655,0.635,0.741,0.845,21.97
-XGBoost (GS) + SMOTE 250,0.637,0.628,0.688,0.841,7.183
-XGBoost (GS) + Balanced,0.643,0.627,0.815,0.845,4.561
-Regresion logistica + SMOTE,0.63,0.625,0.746,0.834,1.071
-SVM (GS) + SMOTE,0.625,0.623,0.765,0.831,25.963
-Random Forest (GS) + Balanced,0.662,0.622,0.8,0.841,10.961
-Random Forest (GS) + SMOTE,0.658,0.621,0.69,0.836,14.283
-Regresion logistica + Balanced,0.622,0.618,0.797,0.835,0.881
-MLP exp4 peso de clase (CV),0.637,0.617,0.771,0.835,58.322
-SVM (GS) + Balanced,0.624,0.616,0.803,0.828,14.434
-MLP exp4 peso de clase,0.655,0.615,0.748,0.835,20.6
-KNN (GS) + SMOTE,0.609,0.602,0.821,0.819,1.009
-KNN (GS),0.594,0.582,0.562,0.822,0.689
-XGBoost (GS),0.611,0.576,0.515,0.843,4.393
-Regresion logistica,0.574,0.569,0.515,0.835,0.954
-Random Forest (GS),0.615,0.554,0.481,0.84,11.205
-SVM (GS),0.58,0.553,0.472,0.815,7.904
-MLP exp3 dropout,0.577,0.539,0.469,0.838,10.514
-MLP base,0.611,0.537,0.472,0.827,47.523
-MLP exp2 early stopping,0.563,0.519,0.436,0.84,9.307
-MLP exp1 red grande,0.816,0.486,0.424,0.771,51.209
+XGBoost + umbral optimo,0.655,0.635,0.741,0.845,19.353
+XGBoost (GS) + SMOTE 250,0.637,0.628,0.688,0.841,5.668
+XGBoost (GS) + Balanced,0.643,0.627,0.815,0.845,4.138
+Regresion logistica + SMOTE,0.63,0.625,0.746,0.834,0.751
+Regresion logistica + SMOTE,0.63,0.625,0.746,0.834,0.63
+SVM (GS) + SMOTE,0.625,0.623,0.765,0.831,23.245
+Random Forest (GS) + Balanced,0.662,0.622,0.8,0.841,15.621
+Random Forest (GS) + SMOTE,0.658,0.621,0.69,0.836,12.918
+Regresion logistica + Balanced,0.622,0.618,0.797,0.835,0.684
+Regresion logistica + Balanced,0.622,0.618,0.797,0.835,0.472
+MLP exp4 peso de clase (CV),0.637,0.617,0.771,0.835,31.581
+SVM (GS) + Balanced,0.624,0.616,0.803,0.828,14.467
+MLP exp4 peso de clase,0.655,0.615,0.748,0.835,17.142
+KNN (GS) + SMOTE,0.609,0.602,0.821,0.819,1.018
+KNN (GS),0.594,0.582,0.562,0.822,0.85
+XGBoost (GS),0.611,0.576,0.515,0.843,3.985
+Regresion logistica,0.574,0.569,0.515,0.835,0.724
+Regresion logistica,0.574,0.569,0.515,0.835,0.66
+Random Forest (GS),0.615,0.554,0.481,0.84,11.522
+SVM (GS),0.58,0.553,0.472,0.815,7.942
+MLP exp3 dropout,0.577,0.539,0.469,0.838,9.105
+MLP base,0.611,0.537,0.472,0.827,38.698
+MLP exp2 early stopping,0.563,0.519,0.436,0.84,7.487
+MLP exp1 red grande,0.816,0.486,0.424,0.771,44.398

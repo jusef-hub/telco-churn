@@ -1,0 +1,1317 @@
+{
+  "name": "telco-churn",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telco-churn",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -128
+      ],
+      "id": "e5d6a9c9-f0bf-4303-9f1b-dfb6781e55bc",
+      "name": "Webhook",
+      "webhookId": "b3d84047-cc9f-4613-8be6-250b6b89fc5c"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "REVISAR FICHA (dato erróneo)",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "75672927-111c-49a3-ada7-3f0ef683b97f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Revisar ficha"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a9cc6e62-9310-49e1-ba31-ff810329115a",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "LLAMADA VIP GESTOR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Llamada gestor"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "55cc5c4a-d594-40b5-ae27-a9c95b38bec2",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "EMAIL DESCUENTO 20%",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email descuento"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b33a3aa6-aebd-4065-9165-fff2a0c3ec61",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "OFERTA CAMBIO PLAN ANUAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Oferta plan anual"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9a06bfbc-5e0c-4fd0-893e-367d748a0860",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "NO HACER NADA",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Nada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2eed49d4-2068-46dd-926a-214b2ceb7b53",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "LLAMADA AGENTE RETENCION",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Llamada agente"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cf348fe7-80de-42a8-830f-187394d20652",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "EMAIL SEGUIMIENTO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email seguimiento"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        -208
+      ],
+      "id": "996c123d-f618-4c5b-a4f4-83ea584f4378",
+      "name": "Rules"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a8e024e5-0335-428b-a9dc-db15818312ab",
+              "name": "decision",
+              "value": "={{ $json.body.decision }}",
+              "type": "string"
+            },
+            {
+              "id": "b8f0b77b-93b4-4b6c-b87a-a06f68169099",
+              "name": "riesgo",
+              "value": "={{ $json.body.riesgo }}",
+              "type": "string"
+            },
+            {
+              "id": "e1adffba-1afe-40a9-9c99-7aa821ea792a",
+              "name": "regla",
+              "value": "={{ $json.body.regla }}",
+              "type": "string"
+            },
+            {
+              "id": "3c63e09e-4473-426d-aa20-9e76cd2320c6",
+              "name": "porque",
+              "value": "={{ $json.body.porque }}",
+              "type": "string"
+            },
+            {
+              "id": "3f137a4c-4741-45b3-81cc-e92b432d6bfe",
+              "name": "contrato",
+              "value": "={{ $json.body.cliente.Contract }}",
+              "type": "string"
+            },
+            {
+              "id": "2765e9dd-6c1d-4fc6-ad3a-edf1c8b4e619",
+              "name": "cargos mensuales",
+              "value": "={{ $json.body.cliente.MonthlyCharges }}",
+              "type": "number"
+            },
+            {
+              "id": "e12b3902-647d-4c34-ba08-f0de064b3fef",
+              "name": "meses",
+              "value": "={{ $json.body.cliente.tenure }}",
+              "type": "number"
+            },
+            {
+              "id": "e4ed87f6-31bb-4a16-a4c2-bcb6f976deec",
+              "name": "probabilidad",
+              "value": "={{ $json.body.p }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        -128
+      ],
+      "id": "6e5e053e-1c3b-4414-896c-6894b927229b",
+      "name": "Filtrar datos"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE",
+          "mode": "list",
+          "cachedResultName": "Registro_Telco_Churn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Acciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "probabilidad": "={{ $json.probabilidad }}",
+            "riesgo": "={{ $json.riesgo }}",
+            "decision": "={{ $json.decision }}",
+            "regla": "={{ $json.regla }}",
+            "porque": "={{ $json.porque }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidad",
+              "displayName": "probabilidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "riesgo",
+              "displayName": "riesgo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regla",
+              "displayName": "regla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porque",
+              "displayName": "porque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -544
+      ],
+      "id": "26da7b27-da79-41b0-86a7-de07759d3e54",
+      "name": "Añadir revisar ficha",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Uwcr6bIqki8kcISl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE",
+          "mode": "list",
+          "cachedResultName": "Registro_Telco_Churn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Acciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "probabilidad": "={{ $json.probabilidad }}",
+            "riesgo": "={{ $json.riesgo }}",
+            "decision": "={{ $json.decision }}",
+            "regla": "={{ $json.regla }}",
+            "porque": "={{ $json.porque }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidad",
+              "displayName": "probabilidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "riesgo",
+              "displayName": "riesgo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regla",
+              "displayName": "regla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porque",
+              "displayName": "porque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -352
+      ],
+      "id": "427e09aa-2bec-446b-a5ae-323d8bc472cc",
+      "name": "Añadir llamada gestor",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Uwcr6bIqki8kcISl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE",
+          "mode": "list",
+          "cachedResultName": "Registro_Telco_Churn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Acciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "probabilidad": "={{ $json.probabilidad }}",
+            "riesgo": "={{ $json.riesgo }}",
+            "decision": "={{ $json.decision }}",
+            "regla": "={{ $json.regla }}",
+            "porque": "={{ $json.porque }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidad",
+              "displayName": "probabilidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "riesgo",
+              "displayName": "riesgo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regla",
+              "displayName": "regla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porque",
+              "displayName": "porque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -160
+      ],
+      "id": "accb0b0d-a31b-4017-95bc-9370e1d0844e",
+      "name": "Añadir email descuento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Uwcr6bIqki8kcISl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE",
+          "mode": "list",
+          "cachedResultName": "Registro_Telco_Churn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Acciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "probabilidad": "={{ $json.probabilidad }}",
+            "riesgo": "={{ $json.riesgo }}",
+            "decision": "={{ $json.decision }}",
+            "regla": "={{ $json.regla }}",
+            "porque": "={{ $json.porque }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidad",
+              "displayName": "probabilidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "riesgo",
+              "displayName": "riesgo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regla",
+              "displayName": "regla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porque",
+              "displayName": "porque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        32
+      ],
+      "id": "f7e28677-27d9-4b89-9080-ab50fdff0b77",
+      "name": "Añadir oferta plan anual",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Uwcr6bIqki8kcISl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE",
+          "mode": "list",
+          "cachedResultName": "Registro_Telco_Churn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Acciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "probabilidad": "={{ $json.probabilidad }}",
+            "riesgo": "={{ $json.riesgo }}",
+            "decision": "={{ $json.decision }}",
+            "regla": "={{ $json.regla }}",
+            "porque": "={{ $json.porque }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidad",
+              "displayName": "probabilidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "riesgo",
+              "displayName": "riesgo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regla",
+              "displayName": "regla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porque",
+              "displayName": "porque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        224
+      ],
+      "id": "df514eff-63b6-45ee-a810-e5400b84c525",
+      "name": "Añadir no hacer nada",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Uwcr6bIqki8kcISl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE",
+          "mode": "list",
+          "cachedResultName": "Registro_Telco_Churn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Acciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "probabilidad": "={{ $json.probabilidad }}",
+            "riesgo": "={{ $json.riesgo }}",
+            "decision": "={{ $json.decision }}",
+            "regla": "={{ $json.regla }}",
+            "porque": "={{ $json.porque }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidad",
+              "displayName": "probabilidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "riesgo",
+              "displayName": "riesgo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regla",
+              "displayName": "regla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porque",
+              "displayName": "porque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        416
+      ],
+      "id": "b1845e70-9004-48dd-b53e-ba4ea530e552",
+      "name": "Añadir llamada agente",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Uwcr6bIqki8kcISl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE",
+          "mode": "list",
+          "cachedResultName": "Registro_Telco_Churn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Acciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1g5irPtodscC3wNFd9ZEkB-UhgE7Ahuba4j4IJjpE6SE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "probabilidad": "={{ $json.probabilidad }}",
+            "riesgo": "={{ $json.riesgo }}",
+            "decision": "={{ $json.decision }}",
+            "regla": "={{ $json.regla }}",
+            "porque": "={{ $json.porque }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "probabilidad",
+              "displayName": "probabilidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "riesgo",
+              "displayName": "riesgo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regla",
+              "displayName": "regla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "porque",
+              "displayName": "porque",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        608
+      ],
+      "id": "8f501d0e-4078-46a4-a788-efff0d611ea6",
+      "name": "Añadir email seguimiento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Uwcr6bIqki8kcISl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "joseba.muruabi@elorrieta-errekamari.com",
+        "subject": "¡Tenemos un descuento especial para ti!",
+        "message": "=<p>\n    Queremos agradecerte por seguir confiando en nosotros.\n    Por eso, queremos ofrecerte un <strong>20 % de descuento</strong>\n    en tu factura para que sigas disfrutando de nuestros servicios\n    al mejor precio.\n</p>\n\n<p><strong>¡Aprovecha esta oportunidad y continúa con nosotros!</strong></p>\n\n<p>\n    Un saludo,<br>\n    Equipo de Atención al Cliente\n</p>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -160
+      ],
+      "id": "6fbbf023-48a6-4157-a354-9570b7e519b8",
+      "name": "Email descuento",
+      "webhookId": "c9e5186e-c3a1-4517-b337-fe5ea8910bb8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zZchXh1mqIJoM7de",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "joseba.muruabi@elorrieta-errekamari.com",
+        "subject": "¡Cámbiate a nuestro plan anual!",
+        "message": "=<p>\n    Tenemos una propuesta especial para ti.\n    Cambiando tu contrato actual a un <strong>plan anual</strong>,\n    podrás disfrutar de mayor estabilidad y condiciones ventajosas.\n</p>\n\n<p>\n    Queremos que sigas formando parte de nosotros.\n    ¿Te gustaría conocer más detalles?\n</p>\n\n<p>\n    Un saludo,<br>\n    Equipo de Atención al Cliente\n</p>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        32
+      ],
+      "id": "b4696847-be1e-4ce7-9011-5859ab49151f",
+      "name": "Oferta anual",
+      "webhookId": "c9e5186e-c3a1-4517-b337-fe5ea8910bb8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zZchXh1mqIJoM7de",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "joseba.muruabi@elorrieta-errekamari.com",
+        "subject": "¿Qué tal está siendo tu experiencia con nosotros?",
+        "message": "=<p>\n    Nos gustaría saber cómo está siendo tu experiencia con nuestros\n    servicios y si estás satisfecho con tu plan actual.\n</p>\n\n<p>\n    Tu opinión es importante para nosotros y queremos asegurarnos\n    de que sigues disfrutando del servicio que necesitas.\n</p>\n\n<p>\n    Si tienes alguna duda o necesitas ayuda, estamos a tu disposición.\n</p>\n\n<p>\n    Un saludo,<br>\n    Equipo de Atención al Cliente\n</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        608
+      ],
+      "id": "8f97f950-daa2-4d41-9e62-975ecdd21965",
+      "name": "Email seguimiento",
+      "webhookId": "c9e5186e-c3a1-4517-b337-fe5ea8910bb8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zZchXh1mqIJoM7de",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "4171950d-4d9d-808a-84c2-000b1d769166",
+          "mode": "list",
+          "cachedResultName": "Tareas",
+          "cachedResultUrl": "https://app.notion.com/p/4171950d4d9d8068a381d253a71a098b"
+        },
+        "title": "Telco churn",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Decision|title",
+              "title": "={{ $json.decision }}"
+            },
+            {
+              "key": "Fecha|date",
+              "date": "={{ $json.fecha }}"
+            }
+          ]
+        },
+        "blockUi": {
+          "blockValues": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        1344,
+        -80
+      ],
+      "id": "fa385efe-4db2-41ed-83cc-9cf42b4362a9",
+      "name": "Enviar notion",
+      "credentials": {
+        "notionApi": {
+          "id": "5lCrg8GSCbTgWLwD",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filtrar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules": {
+      "main": [
+        [
+          {
+            "node": "Añadir revisar ficha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Añadir llamada gestor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Añadir email descuento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Añadir oferta plan anual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Añadir no hacer nada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Añadir llamada agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Añadir email seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar datos": {
+      "main": [
+        [
+          {
+            "node": "Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Añadir email descuento": {
+      "main": [
+        [
+          {
+            "node": "Email descuento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Añadir oferta plan anual": {
+      "main": [
+        [
+          {
+            "node": "Oferta anual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Añadir email seguimiento": {
+      "main": [
+        [
+          {
+            "node": "Email seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Añadir llamada agente": {
+      "main": [
+        [
+          {
+            "node": "Enviar notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Añadir revisar ficha": {
+      "main": [
+        [
+          {
+            "node": "Enviar notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Añadir llamada gestor": {
+      "main": [
+        [
+          {
+            "node": "Enviar notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "30801ff8-1e00-41f6-b3fc-240551a29a4c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c588d80d7585bb76b7acac5aa8cae1947fba0037777fc5073aa97435145e6877"
+  },
+  "nodeGroups": [],
+  "id": "yoZJMfMBi3i0ftCU",
+  "tags": []
+}

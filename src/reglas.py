@@ -1,42 +1,51 @@
-"""
-EL FICHERO DE REGLAS (SRC · RA5) - TELCO CHURN PREDICTION
+"""Motor de reglas de negocio para retención de clientes (MIA · RA5).
 
-Arquitectura en tres partes:
-    1. LÍMITES: constantes de la empresa.
-    2. CONDICIONES: funciones si_Rx(d) que devuelven True o False.
-    3. LISTA 'reglas': tuplas (nombre, condición, qué apunta, prioridad, porqué)
-       + el motor aplicar_reglas(), que las ejecuta.
+Convierte la probabilidad de abandono ``p`` estimada por el modelo y los datos
+del cliente en una acción comercial concreta.
 
-CÓMO SE EJECUTAN (motor aplicar_reglas)
-    - Fase 1 (seguridad): si salta una regla de prioridad 10, se para y no se decide nada más.
-    - Fase 2 (encadenado): se evalúan las demás reglas varias vueltas hasta que no salte
-      ninguna nueva. Las reglas R2-R4 apuntan un 'riesgo' y las R5-R10 lo leen.
-    - Si varias reglas proponen una 'decision', gana la de MAYOR prioridad.
-
-COMPROBACIONES:
-    [x] 6 reglas o más (10 reglas)
-    [x] Regla de seguridad con prioridad 10 (datos imposibles)
-    [x] Cada regla tiene su texto 'porque'
-    [x] Ningún caso se queda sin decisión (R9 y R10 son las reglas de reserva)
+Arquitectura en cuatro bloques:
+    1. LÍMITES: umbrales y constantes definidos por el negocio.
+    2. CONDICIONES: funciones ``si_Rx(d)`` que evalúan si se cumple cada regla.
+    3. REGLAS: lista de tuplas ``(nombre, condición, acción, prioridad, porqué)``.
+    4. MOTOR (``aplicar_reglas``):
+        - Fase 1 (seguridad): si salta una regla de prioridad >= 10 (``R1``),
+          detiene la evaluación y devuelve alerta de revisión.
+        - Fase 2 (encadenamiento): evalúa las reglas en bucle hasta alcanzar
+          un punto fijo. Las reglas ``R2``–``R4`` infieren el nivel de
+          ``riesgo`` y las reglas ``R5``–``R10`` lo consumen para decidir la
+          acción. Si saltan varias decisiones, prevalece la de mayor prioridad.
 """
 
 # ---------------------------------------------------------------------------
-# 1. LÍMITES QUE DECIDE LA EMPRESA
+# 1. LÍMITES Y UMBRALES DE NEGOCIO
 # ---------------------------------------------------------------------------
-LIMITE_ALTO = 0.60
-LIMITE_MEDIO = 0.40
+LIMITE_ALTO = 0.60           # Probabilidad >= 60 % se considera riesgo alto
+LIMITE_MEDIO = 0.40          # Probabilidad entre 40 % y 60 % se considera riesgo medio
 
-CARGO_ALTO = 80.0
-TENURE_FIDELIDAD = 24  # meses para considerar a un cliente "fiel"
-PRIORIDAD_SEGURIDAD = 10
+CARGO_ALTO = 80.0            # Facturación mensual ($) a partir de la cual el cliente es de alto valor
+TENURE_FIDELIDAD = 24        # Meses mínimos de permanencia para considerar al cliente fiel
+PRIORIDAD_SEGURIDAD = 10     # Prioridad reservada para reglas de validación de datos
 
 
 # ---------------------------------------------------------------------------
-# 2. CONDICIONES: ¿se cumple cada regla?
-#    d = diccionario con los datos del cliente + probabilidad 'p' + marcas ('riesgo').
+# 2. FUNCIONES AUXILIARES Y CONDICIONES DE DISPARO
 # ---------------------------------------------------------------------------
 def _n(d, clave):
-    """Devuelve d[clave] como float, o None si falta o es nulo (NaN/None/texto)."""
+    """Extrae un valor numérico de un diccionario de forma segura.
+
+    Parámetros
+    ----------
+    d : dict
+        Diccionario con los atributos del cliente y la probabilidad ``p``.
+    clave : str
+        Nombre del campo que se desea convertir a ``float``.
+
+    Devuelve
+    --------
+    float o None
+        Valor convertido a coma flotante, o ``None`` si la clave no existe,
+        es ``NaN`` o no puede convertirse a número.
+    """
     try:
         v = float(d.get(clave))
     except (TypeError, ValueError):
@@ -45,7 +54,18 @@ def _n(d, clave):
 
 
 def si_R1(d):
-    """R1 (SEGURIDAD). ¿Hay cargos o antigüedad negativos, o una p imposible (fuera de 0-1)?"""
+    """Evalúa R1 (seguridad): detecta valores imposibles en cargos, antigüedad o ``p``.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso (datos del cliente + probabilidad ``p``).
+
+    Devuelve
+    --------
+    bool
+        ``True`` si algún campo numérico es negativo o ``p`` está fuera de ``[0, 1]``.
+    """
     for clave in ('MonthlyCharges', 'TotalCharges', 'tenure'):
         v = _n(d, clave)
         if v is not None and v < 0:
@@ -55,59 +75,164 @@ def si_R1(d):
 
 
 def si_R2(d):
-    """R2. ¿La probabilidad de baja es igual o mayor que LIMITE_ALTO?"""
+    """Evalúa R2: comprueba si la probabilidad de baja alcanza el umbral alto.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso con la clave ``p``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``p >= LIMITE_ALTO``.
+    """
     p = _n(d, 'p')
     return p is not None and p >= LIMITE_ALTO
 
 
 def si_R3(d):
-    """R3. ¿La probabilidad está entre LIMITE_MEDIO (incluido) y LIMITE_ALTO (sin incluir)?"""
+    """Evalúa R3: comprueba si la probabilidad de baja está en el tramo medio.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso con la clave ``p``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``LIMITE_MEDIO <= p < LIMITE_ALTO``.
+    """
     p = _n(d, 'p')
     return p is not None and LIMITE_MEDIO <= p < LIMITE_ALTO
 
 
 def si_R4(d):
-    """R4. ¿La probabilidad es menor que LIMITE_MEDIO?"""
+    """Evalúa R4: comprueba si la probabilidad de baja está por debajo del umbral medio.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso con la clave ``p``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``p < LIMITE_MEDIO``.
+    """
     p = _n(d, 'p')
     return p is not None and p < LIMITE_MEDIO
 
 
 def si_R5(d):
-    """R5. ¿Riesgo alto Y 24 meses o más (socio fiel) Y gasto alto?"""
+    """Evalúa R5: riesgo alto en cliente fiel (>= 24 meses) con facturación alta.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso tras inferir la marca ``riesgo``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si cumple las tres condiciones de cliente VIP en riesgo.
+    """
     tenure, cargo = _n(d, 'tenure'), _n(d, 'MonthlyCharges')
-    return (d.get('riesgo') == 'alto'
-            and tenure is not None and tenure >= TENURE_FIDELIDAD
-            and cargo is not None and cargo >= CARGO_ALTO)
+    return (
+        d.get('riesgo') == 'alto'
+        and tenure is not None
+        and tenure >= TENURE_FIDELIDAD
+        and cargo is not None
+        and cargo >= CARGO_ALTO
+    )
 
 
 def si_R6(d):
-    """R6. ¿Riesgo alto Y contrato mes a mes?"""
+    """Evalúa R6: riesgo alto en cliente con contrato mensual (sin permanencia).
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso tras inferir la marca ``riesgo``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``riesgo == 'alto'`` y ``Contract == 'Month-to-month'``.
+    """
     return d.get('riesgo') == 'alto' and d.get('Contract') == 'Month-to-month'
 
 
 def si_R7(d):
-    """R7. ¿Riesgo medio Y contrato mes a mes?"""
+    """Evalúa R7: riesgo medio en cliente con contrato mensual.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso tras inferir la marca ``riesgo``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``riesgo == 'medio'`` y ``Contract == 'Month-to-month'``.
+    """
     return d.get('riesgo') == 'medio' and d.get('Contract') == 'Month-to-month'
 
 
 def si_R8(d):
-    """R8. ¿Riesgo bajo?"""
+    """Evalúa R8: cliente clasificado con riesgo bajo.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso tras inferir la marca ``riesgo``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``riesgo == 'bajo'``.
+    """
     return d.get('riesgo') == 'bajo'
 
 
 def si_R9(d):
-    """R9 (RESERVA). ¿Riesgo alto? Solo gana si no salta R5 ni R6 (prioridad menor)."""
+    """Evalúa R9 (reserva): riesgo alto sin perfil VIP ni contrato mensual.
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso tras inferir la marca ``riesgo``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``riesgo == 'alto'``. Al tener prioridad 1, solo gana si no
+        saltan ``R5`` (prioridad 3) ni ``R6`` (prioridad 2).
+    """
     return d.get('riesgo') == 'alto'
 
 
 def si_R10(d):
-    """R10 (RESERVA). ¿Riesgo medio? Solo gana si no salta R7 (prioridad menor)."""
+    """Evalúa R10 (reserva): riesgo medio con contrato de permanencia (1 o 2 años).
+
+    Parámetros
+    ----------
+    d : dict
+        Estado actual del caso tras inferir la marca ``riesgo``.
+
+    Devuelve
+    --------
+    bool
+        ``True`` si ``riesgo == 'medio'``. Al tener prioridad 1, solo gana si no
+        salta ``R7`` (prioridad 2).
+    """
     return d.get('riesgo') == 'medio'
 
 
 # ---------------------------------------------------------------------------
-# 3. LA LISTA DE REGLAS
-#      (nombre, condición, qué apunta, prioridad, porqué)
+# 3. BASE DE CONOCIMIENTO (REGLAS PRIORIZADAS)
+#    Formato: (nombre, condición, consecuente, prioridad, justificación)
 # ---------------------------------------------------------------------------
 reglas = [
     # Seguridad (prioridad 10)
@@ -183,10 +308,22 @@ def aplicar_reglas(datos):
                 else:
                     d[clave] = valor
 
-    if not decisiones:  # red de seguridad: no debería pasar
-        return {'decision': 'REVISAR FICHA (sin regla aplicable)', 'riesgo': d.get('riesgo'),
-                'regla': None, 'porque': 'ninguna regla ha decidido', 'disparadas': disparadas}
+    # Red de seguridad en caso de que ninguna regla produjera decisión
+    if not decisiones:
+        return {
+            "decision": "REVISAR FICHA (sin regla aplicable)",
+            "riesgo": d.get("riesgo"),
+            "regla": None,
+            "porque": "ninguna regla ha decidido",
+            "disparadas": disparadas,
+        }
 
-    prio, nombre, decision, porque = max(decisiones, key=lambda x: x[0])  # empate: la primera
-    return {'decision': decision, 'riesgo': d.get('riesgo'), 'regla': nombre,
-            'porque': porque, 'disparadas': disparadas}
+    # Resolución de conflictos: gana la decisión con mayor prioridad (en empate, la primera)
+    prio, nombre, decision, porque = max(decisiones, key=lambda x: x[0])
+    return {
+        "decision": decision,
+        "riesgo": d.get("riesgo"),
+        "regla": nombre,
+        "porque": porque,
+        "disparadas": disparadas,
+    }

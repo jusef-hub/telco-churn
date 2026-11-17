@@ -1,11 +1,15 @@
-"""Funciones auxiliares del proyecto telco_churn."""
+"""Funciones auxiliares de ingeniería de variables y preprocesado (telco_churn).
 
+Define las transformaciones limpias dentro de un Pipeline de scikit-learn para
+evitar fuga de datos (data leakage) entre entrenamiento y test.
+"""
+
+from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline as PipelineSMOTE
 from sklearn.compose import ColumnTransformer, make_column_selector
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from imblearn.over_sampling import SMOTE
-from imblearn.pipeline import Pipeline as PipelineSMOTE
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 # Criterios decididos en el EDA (01_eda.ipynb)
@@ -17,12 +21,20 @@ COLS_PROTECCION = ["OnlineSecurity", "OnlineBackup", "DeviceProtection", "TechSu
 def crear_variables(X):
     """Añade las variables nuevas definidas en el EDA.
 
-    - n_proteccion: nº de servicios de protección contratados (0 a 4):
-        OnlineSecurity, OnlineBackup, DeviceProtection y TechSupport.
-        Esas columnas no tienen nulos, y como se calcula fila a fila no
-        filtra información entre train y test.
+    Crea la columna ``n_proteccion``, que contabiliza cuántos servicios de
+    protección y soporte tiene contratados cada cliente (valores de 0 a 4) a
+    partir de ``OnlineSecurity``, ``OnlineBackup``, ``DeviceProtection`` y
+    ``TechSupport``. Al calcularse fila a fila, no introduce fuga de datos.
 
-    No modifica el DataFrame original.
+    Parámetros
+    ----------
+    X : pandas.DataFrame
+        Conjunto de datos de entrada con las columnas originales del cliente.
+
+    Devuelve
+    --------
+    pandas.DataFrame
+        Copia del DataFrame original con la nueva columna ``n_proteccion``.
     """
     X = X.copy()
     X["n_proteccion"] = (X[COLS_PROTECCION] == "Yes").sum(axis=1)
@@ -30,7 +42,18 @@ def crear_variables(X):
 
 
 def _resto_numericas(X):
-    """Numéricas que no tienen tratamiento especial (p. ej. SeniorCitizen)."""
+    """Selecciona las columnas numéricas sin tratamiento específico (p. ej. SeniorCitizen).
+
+    Parámetros
+    ----------
+    X : pandas.DataFrame
+        DataFrame tras la creación de variables derivadas.
+
+    Devuelve
+    --------
+    list of str
+        Nombres de las columnas numéricas no incluidas en ``COL_TOTAL`` ni en ``COLS_MEDIA``.
+    """
     especiales = set(COL_TOTAL + COLS_MEDIA)
     return [c for c in X.select_dtypes("number").columns if c not in especiales]
 
@@ -57,6 +80,7 @@ def crear_pipeline(modelo=None, smote_si=False):
     if modelo is None:
         modelo = LogisticRegression(max_iter=1000)
 
+    # Sub-pipelines numéricos según el patrón de nulos detectado en el EDA
     num_total = Pipeline([
         ("imputer", SimpleImputer(strategy="constant", fill_value=0.0)),
         ("scaler", StandardScaler()),
@@ -69,6 +93,8 @@ def crear_pipeline(modelo=None, smote_si=False):
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
     ])
+
+    # Sub-pipeline categórico con tolerancia a categorías nuevas en inferencia
     categoricas = Pipeline([
         ("imputer", SimpleImputer(strategy="constant", fill_value="Desconocido")),
         ("onehot", OneHotEncoder(handle_unknown="ignore")),

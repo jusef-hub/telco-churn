@@ -6,27 +6,39 @@ Hace dos cosas:
     1. Evalúa con el TEST el modelo elegido (métricas + matriz de confusión).
     2. Predice un cliente nuevo y enseña la p junto a la decisión de las reglas.
 
-Ejecutar desde la raíz del proyecto:  streamlit run app/streamlit_app.py
+Ejecutar desde la raíz del proyecto:
+    streamlit run app/streamlit_app.py
 """
 
 import os
 import sys
 from pathlib import Path
 
+# Añade la raíz del proyecto al PYTHONPATH para importar los módulos de src/
+# y deserializar correctamente el Pipeline guardado con joblib (crear_variables).
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ))  # para poder hacer "from src import ..." y cargar el modelo
+sys.path.insert(0, str(RAIZ))
 
 import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from sklearn.metrics import (ConfusionMatrixDisplay, confusion_matrix, f1_score,
-                            precision_score, recall_score, roc_auc_score)
+from sklearn.metrics import (
+    ConfusionMatrixDisplay,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 from src import reglas
 from src.n8n import enviar_a_n8n
 
+# ---------------------------------------------------------------------------
+# 1. RUTAS Y CONFIGURACIÓN DE LA PÁGINA
+# ---------------------------------------------------------------------------
 RUTA_MODELO = RAIZ / "models" / "mejor_modelo.joblib"
 RUTA_X_TEST = RAIZ / "data" / "processed" / "x_test.csv"
 RUTA_Y_TEST = RAIZ / "data" / "processed" / "y_test.csv"
@@ -35,17 +47,30 @@ st.set_page_config(page_title="Telco Churn", page_icon="📈", layout="wide")
 
 
 # ---------------------------------------------------------------------------
-# Carga (se hace una sola vez gracias a la caché)
+# 2. FUNCIONES DE CARGA Y EVALUACIÓN (CACHEADAS)
 # ---------------------------------------------------------------------------
 @st.cache_resource
 def cargar_modelo():
-    """Carga el pipeline completo (preprocesado + modelo) guardado con joblib."""
+    """Carga desde disco el Pipeline entrenado (preprocesado + modelo).
+
+    Devuelve
+    --------
+    sklearn.pipeline.Pipeline
+        Pipeline completo serializado en ``models/mejor_modelo.joblib``.
+    """
     return joblib.load(RUTA_MODELO)
 
 
 @st.cache_data
 def cargar_test():
-    """Lee x_test e y_test de data/processed/."""
+    """Lee el conjunto de test reservado desde ``data/processed/``.
+
+    Devuelve
+    --------
+    tuple of (pandas.DataFrame, pandas.Series)
+        ``(x_test, y_test)`` con las variables predictoras y la etiqueta binaria
+        de abandono (``0`` = No abandona, ``1`` = Abandona).
+    """
     x = pd.read_csv(RUTA_X_TEST)
     y = pd.read_csv(RUTA_Y_TEST).iloc[:, 0]
     return x, y
@@ -53,7 +78,25 @@ def cargar_test():
 
 @st.cache_data
 def evaluar_test(_modelo, x_test, y_test):
-    """Predice sobre el test y calcula las métricas. Devuelve (métricas, pred, prob)."""
+    """Evalúa el modelo elegido sobre el conjunto de test y calcula métricas.
+
+    Parámetros
+    ----------
+    _modelo : sklearn.pipeline.Pipeline
+        Pipeline entrenado (el prefijo ``_`` evita que Streamlit intente hashearlo).
+    x_test : pandas.DataFrame
+        Características de los clientes del conjunto de test.
+    y_test : pandas.Series
+        Etiquetas reales de abandono del conjunto de test.
+
+    Devuelve
+    --------
+    tuple of (dict, numpy.ndarray, numpy.ndarray)
+        - ``metricas``: diccionario con ``Precisión``, ``Recall``, ``F1``, ``AUC``
+            y los cuatro cuadrantes de la matriz de confusión (``tn``, ``fp``, ``fn``, ``tp``).
+        - ``pred``: array binario con las clases predichas (0/1).
+        - ``prob``: array con las probabilidades estimadas de abandono ``p``.
+    """
     pred = _modelo.predict(x_test)
     prob = _modelo.predict_proba(x_test)[:, 1]
     tn, fp, fn, tp = confusion_matrix(y_test, pred).ravel()
@@ -62,13 +105,31 @@ def evaluar_test(_modelo, x_test, y_test):
         "Recall": recall_score(y_test, pred),
         "F1": f1_score(y_test, pred),
         "AUC": roc_auc_score(y_test, prob),
-        "tn": tn, "fp": fp, "fn": fn, "tp": tp,
+        "tn": tn,
+        "fp": fp,
+        "fn": fn,
+        "tp": tp,
     }
     return metricas, pred, prob
 
 
 def opciones(x_test, columna, por_defecto):
-    """Valores posibles de una columna categórica, sacados de los datos."""
+    """Obtiene los valores únicos de una columna categórica para los selectores.
+
+    Parámetros
+    ----------
+    x_test : pandas.DataFrame
+        DataFrame de referencia del que extraer las categorías observadas.
+    columna : str
+        Nombre de la columna a consultar.
+    por_defecto : list
+        Lista de respaldo en caso de que la columna no exista o esté vacía.
+
+    Devuelve
+    --------
+    list
+        Lista ordenada de valores únicos sin nulos, o ``por_defecto``.
+    """
     if columna in x_test.columns:
         valores = sorted(x_test[columna].dropna().unique().tolist())
         if valores:
@@ -76,6 +137,9 @@ def opciones(x_test, columna, por_defecto):
     return por_defecto
 
 
+# ---------------------------------------------------------------------------
+# 3. INICIALIZACIÓN DE MODELO Y DATOS
+# ---------------------------------------------------------------------------
 try:
     modelo = cargar_modelo()
     x_test, y_test = cargar_test()
@@ -86,14 +150,13 @@ except FileNotFoundError as e:
 
 umbral = getattr(modelo, "best_threshold_", 0.5)
 
-
 st.title("📈 Predicción de baja de clientes · Telco")
 st.caption("Modelo → probabilidad p → reglas → decisión → n8n → acción")
 
 tab_test, tab_nuevo = st.tabs(["📊 Evaluación en test", "🧑 Cliente nuevo"])
 
 # ---------------------------------------------------------------------------
-# Pestaña 1: evaluación con el test
+# 4. PESTAÑA 1: EVALUACIÓN ÚNICA EN EL CONJUNTO DE TEST
 # ---------------------------------------------------------------------------
 with tab_test:
     st.subheader("Resultados del modelo elegido en el conjunto de test")
@@ -109,9 +172,15 @@ with tab_test:
     with col_graf:
         fig, ax = plt.subplots(figsize=(5, 4))
         ConfusionMatrixDisplay.from_predictions(
-            y_test, pred, display_labels=["no abandona", "abandona"], ax=ax, cmap="Blues")
+            y_test,
+            pred,
+            display_labels=["no abandona", "abandona"],
+            ax=ax,
+            cmap="Blues",
+        )
         ax.set_title("Matriz de confusión (test)")
         st.pyplot(fig)
+
     with col_txt:
         st.markdown("**Qué significan los errores para la empresa**")
         st.markdown(
@@ -124,6 +193,7 @@ with tab_test:
         st.caption("Para la empresa suele ser más caro perder a un cliente que regalarle un "
                     "descuento de más, por eso el modelo se evalúa sobre todo con recall y F1.")
 
+    # Distribución orientativa de decisiones sobre test (sin reajustar umbrales)
     with st.expander("Cómo reparten las reglas a los clientes del test"):
         filas = []
         for (_, fila), p in zip(x_test.iterrows(), prob):
@@ -134,13 +204,14 @@ with tab_test:
         st.caption("Solo informativo: no uses esta tabla para reajustar los límites con el test.")
 
 # ---------------------------------------------------------------------------
-# Pestaña 2: cliente nuevo
+# 5. PESTAÑA 2: INFERENCIA Y DECISIÓN PARA UN CLIENTE NUEVO
 # ---------------------------------------------------------------------------
 with tab_nuevo:
     st.subheader("Datos del cliente")
     SI_NO = ["No", "Yes"]
     SERV = ["No", "Yes", "No internet service"]
 
+    # Formulario dividido en 3 columnas: perfil/línea, servicios extra y contrato/facturación
     a, b, c = st.columns(3)
     with a:
         gender = st.selectbox("gender", opciones(x_test, "gender", ["Female", "Male"]))
@@ -159,6 +230,7 @@ with tab_nuevo:
         soporte = st.selectbox("TechSupport", opciones(x_test, "TechSupport", SERV))
         tv = st.selectbox("StreamingTV", opciones(x_test, "StreamingTV", SERV))
         movies = st.selectbox("StreamingMovies", opciones(x_test, "StreamingMovies", SERV))
+
     with c:
         contrato = st.selectbox("Contract", opciones(
             x_test, "Contract", ["Month-to-month", "One year", "Two year"]))
